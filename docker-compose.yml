@@ -9,6 +9,7 @@ services:
       BACKEND_NAME: backend-a
       BACKEND_ID: a
       BACKEND_COLOR: blue
+      BACKEND_MAX_DELAY: "20"
     expose:
       - "9000"
     healthcheck:
@@ -30,6 +31,7 @@ services:
       BACKEND_NAME: backend-b
       BACKEND_ID: b
       BACKEND_COLOR: green
+      BACKEND_MAX_DELAY: "20"
     expose:
       - "9000"
     healthcheck:
@@ -57,7 +59,10 @@ services:
         [{"name":"demo-slice-a","endpoints":[
           {"address":"http://backend-a:9000","ready":true},
           {"address":"http://backend-b:9000","ready":true}]}]
-      DRILL_FORWARD_TIMEOUT: "2.0"
+      DRILL_FORWARD_TIMEOUT: "10.0"
+      DRILL_ZONE_A_ADDRESS: http://backend-a:9000
+      DRILL_ZONE_B_ADDRESS: http://backend-b:9000
+      DRILL_SLOTS_PER_ZONE: "2"
     ports:
       - "8000:8000"
     healthcheck:

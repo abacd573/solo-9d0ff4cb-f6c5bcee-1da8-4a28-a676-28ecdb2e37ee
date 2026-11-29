@@ -22,7 +22,9 @@ def forward_get(address: str, path: str, timeout: float) -> dict:
     so the same table format works locally and inside compose.
     """
 
-    url = address.rstrip("/") + "/" + path.lstrip("/")
+    base = address.rstrip("/")
+    suffix = path if path.startswith("/") else "/" + path
+    url = base + suffix
     try:
         response = httpx.get(url, timeout=timeout, follow_redirects=False)
     except httpx.TimeoutException as exc:

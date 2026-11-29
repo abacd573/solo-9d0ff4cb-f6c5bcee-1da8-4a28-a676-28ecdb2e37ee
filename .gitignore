@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 .venv/
+.pydeps/
 .pytest_cache/
 .ruff_cache/
 /tmp/

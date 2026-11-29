@@ -127,7 +127,13 @@ class RoutingService:
         with self._lock:
             return self._generation
 
-    def _snapshot(self) -> Snapshot:
+    def snapshot(self) -> Snapshot:
+        """Return the immutable routing snapshot currently in effect.
+
+        The same lock-protected read the forwarding path uses; other
+        components (the cross-zone failover router) decide readiness against
+        this snapshot without touching the slice map directly.
+        """
         with self._lock:
             return self._snapshot
 

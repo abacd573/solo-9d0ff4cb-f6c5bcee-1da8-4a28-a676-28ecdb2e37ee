@@ -299,6 +299,7 @@ class StatusResponse(BaseModel):
     selections: dict[str, int]
     round_robin_cursor: int
     recent_events: list[RecentEventView]
+    failover: FailoverStatusView | None = None
 
 
 class ResetResponse(BaseModel):
@@ -311,3 +312,48 @@ class ResetRequest(BaseModel):
         None,
         description="可选：重置后直接载入的分片集合；省略则清空为无就绪地址",
     )
+
+
+# ------------------------------------------------------------------ failover
+
+
+class FailoverZoneView(BaseModel):
+    address: str
+    ready: bool
+    capacity: int
+    in_flight: int
+    free_slots: int
+
+
+class FailoverLeaseView(BaseModel):
+    source_zone: Literal["a", "b"]
+    target_zone: Literal["a", "b"]
+    address: str
+    borrowed: bool
+    generation: int
+
+
+class FailoverEventView(BaseModel):
+    seq: int
+    at: str
+    kind: str
+    detail: str
+    generation: int
+
+
+class FailoverStatusView(BaseModel):
+    capacity_per_zone: int
+    zones: dict[str, FailoverZoneView]
+    active_leases: list[FailoverLeaseView]
+    counters: dict[str, int]
+    recent_events: list[FailoverEventView]
+
+
+class FailoverForwardResponse(BaseModel):
+    source_zone: Literal["a", "b"]
+    target_zone: Literal["a", "b"]
+    selected: str
+    borrowed: bool
+    reason: str
+    generation: int
+    upstream: dict
