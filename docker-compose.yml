@@ -1,0 +1,72 @@
+name: endpointslice-drill
+
+services:
+  backend-a:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      BACKEND_NAME: backend-a
+      BACKEND_ID: a
+      BACKEND_COLOR: blue
+    expose:
+      - "9000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import httpx,sys; sys.exit(0 if httpx.get('http://127.0.0.1:9000/healthz', timeout=2).status_code == 200 else 1)"
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  backend-b:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    environment:
+      BACKEND_NAME: backend-b
+      BACKEND_ID: b
+      BACKEND_COLOR: green
+    expose:
+      - "9000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import httpx,sys; sys.exit(0 if httpx.get('http://127.0.0.1:9000/healthz', timeout=2).status_code == 200 else 1)"
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.gateway
+    depends_on:
+      backend-a:
+        condition: service_healthy
+      backend-b:
+        condition: service_healthy
+    environment:
+      DRILL_INITIAL_SLICES: >-
+        [{"name":"demo-slice-a","endpoints":[
+          {"address":"http://backend-a:9000","ready":true},
+          {"address":"http://backend-b:9000","ready":true}]}]
+      DRILL_FORWARD_TIMEOUT: "2.0"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import httpx,sys; sys.exit(0 if httpx.get('http://127.0.0.1:8000/healthz', timeout=2).status_code == 200 else 1)"
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
